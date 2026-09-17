@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Les Duellistes de Nekhen</title>
+<meta name="description" content="Explore la cité engloutie de Nekhen et affronte ses quatre gardiens en duels de cartes.">
+<meta name="author" content="AMOUSSOU-GUENOU Donald">
+<meta name="theme-color" content="#070915">
+<meta property="og:title" content="Les Duellistes de Nekhen">
+<meta property="og:description" content="Exploration et duels de cartes dans une cité égyptienne oubliée.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Karla:wght@400;600&family=Noto+Sans+Egyptian+Hieroglyphs&display=swap" rel="stylesheet">
+</head>
+<body>
+<div id="app">
+
+  <main id="monde">
+    <div id="hud">
+      <span>Nekhen — <b id="hudZone">Cour des Offrandes</b></span>
+      <span>Gardiens vaincus <b id="hudWin">0</b>/<b id="hudWinMax">4</b></span>
+      <span class="hudBtns">
+        <button class="icone" id="bDeck" type="button" aria-label="Voir mon deck">🂠</button>
+        <button class="icone" id="bSon" type="button" aria-label="Couper le son">🔊</button>
+        <button class="icone" id="bMenu" type="button" aria-label="Menu">☰</button>
+      </span>
+    </div>
+    <canvas id="cv" width="480" height="300" aria-label="Carte de la cité de Nekhen"></canvas>
+    <div id="padWrap">
+      <div id="pad">
+        <span></span><button type="button" data-d="n" aria-label="Haut">▲</button><span></span>
+        <button type="button" data-d="o" aria-label="Gauche">◀</button><span></span><button type="button" data-d="e" aria-label="Droite">▶</button>
+        <span></span><button type="button" data-d="s" aria-label="Bas">▼</button><span></span>
+      </div>
+      <button id="actBtn" type="button">Action</button>
+    </div>
+  </main>
+
+  <div id="dlg" hidden><div id="dlgBox" role="dialog" aria-live="polite">
+    <div id="dlgNom"></div><div id="dlgTxt"></div>
+    <div id="dlgSuite">touche ou Espace pour continuer</div>
+  </div></div>
+
+  <section id="duel" hidden>
+    <div class="bandeau" id="advBandeau">
+      <div><div class="titre" id="advNom">Adversaire</div><div class="pvbar" id="advBar"><i></i></div></div>
+      <div class="compteurs"><span class="deckN" title="Cartes dans le deck">🂠 <b id="advDeck">0</b></span><span class="pv" id="advPV">4000</span></div>
+    </div>
+    <div class="main adv" id="advMain"></div>
+    <div class="terrain">
+      <div class="rangee" id="advTerrain"></div>
+      <div class="rangee" id="moiTerrain"></div>
+    </div>
+    <div id="journal" aria-live="polite"></div>
+    <div id="info"></div>
+    <div class="main" id="moiMain"></div>
+    <div class="bandeau" id="moiBandeau">
+      <div class="compteurs"><span class="pv" id="moiPV">4000</span><span class="deckN" title="Cartes dans ton deck">🂠 <b id="moiDeck">0</b></span></div>
+      <div><div class="titre">Toi</div><div class="pvbar" id="moiBar"><i></i></div></div>
+    </div>
+    <div id="barre"></div>
+  </section>
+
+  <div class="voile" id="ecranTitre">
+    <div class="oeil">𓂀</div>
+    <h1>Les Duellistes de Nekhen</h1>
+    <p>La cité engloutie s'est rouverte. Quatre gardiens veillent sur la Porte des Millénaires, et aucun ne cède sans duel. Traverse la cité, écoute, et bats-les tous.</p>
+    <button class="btn" id="bContinuer" type="button" hidden>Continuer</button>
+    <button class="btn" id="bStart" type="button">Entrer dans la cité</button>
+    <p class="aide">Flèches / ZQSD / WASD pour marcher · E ou Espace pour parler · Échap pour le menu<br>En duel : F pour finir le tour · Échap pour annuler</p>
+  </div>
+</div>
+<noscript>Ce jeu nécessite JavaScript.</noscript>
+<script type="module" src="/src/main.ts"></script>
+</body>
+</html>
