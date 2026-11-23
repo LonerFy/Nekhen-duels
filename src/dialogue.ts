@@ -1,4 +1,5 @@
 import { $ } from './dom';
+import { portrait, type PersoId } from './portraits';
 
 let file: string[] = [];
 let apres: (() => void) | null = null;
@@ -8,9 +9,12 @@ let actif = false;
 
 export const dialogueActif = () => actif;
 
-export function parler(titre: string, lignes: string[], fin: (() => void) | null = null): void {
+export function parler(titre: string, lignes: string[], fin: (() => void) | null = null, qui?: PersoId): void {
   actif = true; file = [...lignes]; apres = fin;
   $('dlg').hidden = false;
+  const cadre = $('dlgPortrait');
+  cadre.hidden = !qui;
+  if (qui && cadre.dataset.qui !== qui) { cadre.innerHTML = portrait(qui); cadre.dataset.qui = qui; }
   $('dlgNom').textContent = titre;
   suite();
 }

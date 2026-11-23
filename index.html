@@ -28,7 +28,7 @@
         <button class="icone" id="bMenu" type="button" aria-label="Menu">☰</button>
       </span>
     </div>
-    <canvas id="cv" width="480" height="300" aria-label="Carte de la cité de Nekhen"></canvas>
+    <canvas id="cv" width="960" height="600" aria-label="Carte de la cité de Nekhen"></canvas>
     <div id="padWrap">
       <div id="pad">
         <span></span><button type="button" data-d="n" aria-label="Haut">▲</button><span></span>
@@ -40,13 +40,15 @@
   </main>
 
   <div id="dlg" hidden><div id="dlgBox" role="dialog" aria-live="polite">
-    <div id="dlgNom"></div><div id="dlgTxt"></div>
-    <div id="dlgSuite">touche ou Espace pour continuer</div>
+    <div id="dlgPortrait" hidden></div>
+    <div id="dlgCorps"><div id="dlgNom"></div><div id="dlgTxt"></div>
+    <div id="dlgSuite">touche ou Espace pour continuer</div></div>
   </div></div>
 
   <section id="duel" hidden>
     <div class="bandeau" id="advBandeau">
-      <div><div class="titre" id="advNom">Adversaire</div><div class="pvbar" id="advBar"><i></i></div></div>
+      <div class="avatar" id="advAvatar"></div>
+      <div class="ident"><div class="titre" id="advNom">Adversaire</div><div class="pvbar" id="advBar"><i></i></div></div>
       <div class="compteurs"><span class="deckN" title="Cartes dans le deck">🂠 <b id="advDeck">0</b></span><span class="pv" id="advPV">4000</span></div>
     </div>
     <div class="main adv" id="advMain"></div>
@@ -59,7 +61,8 @@
     <div class="main" id="moiMain"></div>
     <div class="bandeau" id="moiBandeau">
       <div class="compteurs"><span class="pv" id="moiPV">4000</span><span class="deckN" title="Cartes dans ton deck">🂠 <b id="moiDeck">0</b></span></div>
-      <div><div class="titre">Toi</div><div class="pvbar" id="moiBar"><i></i></div></div>
+      <div class="ident"><div class="titre">Toi</div><div class="pvbar" id="moiBar"><i></i></div></div>
+      <div class="avatar" id="moiAvatar"></div>
     </div>
     <div id="barre"></div>
   </section>

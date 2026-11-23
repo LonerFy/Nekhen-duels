@@ -23,7 +23,7 @@ export interface Joueur {
 export type NiveauIA = 1 | 2 | 3;
 
 export interface Pnj {
-  id: string; x: number; y: number; nom: string; art: string; couleur: string;
+  id: 'isa' | 'anhur' | 'rekhet' | 'neferhor'; x: number; y: number; nom: string; art: string; couleur: string;
   pv: number; deck: string[]; niveau: NiveauIA; recompense?: string;
   avant: string[]; apres: string[]; boss?: boolean;
 }

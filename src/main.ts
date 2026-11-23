@@ -6,6 +6,7 @@ import { $, el } from './dom';
 import { DuelUI } from './duelUI';
 import { charger, effacer, sauver } from './save';
 import type { Dir, Mode, Pnj } from './types';
+import type { PersoId } from './portraits';
 import { bouger, dessiner, pnjEnFace, type EtatMonde } from './world';
 
 /* ══════════ ÉTAT ══════════ */
@@ -54,18 +55,18 @@ function interagir() {
     setTimeout(() => (z.textContent = 'Cour des Offrandes'), 900);
     return;
   }
-  const titre = `${p.art}  ${p.nom}`;
+  const titre = p.nom;
   const battusHorsBoss = PNJ.filter(x => !x.boss && S.battus.has(x.id)).length;
   const requis = PNJ.filter(x => !x.boss).length;
-  if (S.battus.has(p.id)) dire(titre, p.apres);
+  if (S.battus.has(p.id)) dire(titre, p.apres, null, p.id);
   else if (p.boss && battusHorsBoss < requis)
-    dire(titre, [`La Porte ne s'ouvre qu'après ${requis} victoires. Tu en as ${battusHorsBoss}.`]);
-  else dire(titre, p.avant, () => lancerDuel(p));
+    dire(titre, [`La Porte ne s'ouvre qu'après ${requis} victoires. Tu en as ${battusHorsBoss}.`], null, p.id);
+  else dire(titre, p.avant, () => lancerDuel(p), p.id);
 }
 
-function dire(titre: string, lignes: string[], fin: (() => void) | null = null) {
+function dire(titre: string, lignes: string[], fin: (() => void) | null = null, qui?: PersoId) {
   S.mode = 'dialogue';
-  parler(titre, lignes, () => { S.mode = 'monde'; majHud(); fin?.(); });
+  parler(titre, lignes, () => { S.mode = 'monde'; majHud(); fin?.(); }, qui);
 }
 
 /* ══════════ DUEL ══════════ */
@@ -79,7 +80,7 @@ function finDuel(p: Pnj, gagne: boolean) {
   duel?.fermer(); duel = null;
   $('monde').hidden = false;
   S.mode = 'monde';
-  const titre = `${p.art}  ${p.nom}`;
+  const titre = p.nom;
   if (gagne) {
     const premiere = !S.battus.has(p.id);
     S.battus.add(p.id);
@@ -89,13 +90,13 @@ function finDuel(p: Pnj, gagne: boolean) {
       lignes.push(`Tu obtiens « ${CARTES[p.recompense].n} ». Elle rejoint ton deck.`);
     }
     persister(); majHud();
-    if (p.boss) dire(titre, lignes, ecranFin);
-    else dire(titre, lignes);
+    if (p.boss) dire(titre, lignes, ecranFin, p.id);
+    else dire(titre, lignes, null, p.id);
   } else {
     S.x = DEPART.x; S.y = DEPART.y; S.dir = 'n';
     persister(); majHud();
     dire(titre, ["Tes points de vie sont tombés. La cité te renvoie à l'entrée.",
-      "Reviens quand ton deck aura appris quelque chose."]);
+      "Reviens quand ton deck aura appris quelque chose."], null, p.id);
   }
 }
 

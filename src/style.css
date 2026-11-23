@@ -16,7 +16,7 @@ button{font:inherit;color:inherit}
 
 /* ---------- MONDE ---------- */
 #monde{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px}
-canvas{background:var(--nuit);image-rendering:pixelated;width:min(100%,720px);max-height:60vh;object-fit:contain;
+canvas{background:var(--nuit);width:min(100%,720px);max-height:60vh;object-fit:contain;
   border:2px solid var(--or);border-radius:3px;box-shadow:0 0 0 6px var(--pierre),0 18px 40px #000}
 #hud{display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center;font-size:13px;letter-spacing:.06em}
 #hud b{color:var(--or);font-weight:600}
@@ -31,7 +31,11 @@ canvas{background:var(--nuit);image-rendering:pixelated;width:min(100%,720px);ma
 
 /* ---------- DIALOGUE ---------- */
 #dlg{position:absolute;left:0;right:0;bottom:0;padding:16px;background:linear-gradient(transparent,#000 22%);z-index:20;cursor:pointer}
-#dlgBox{max-width:640px;margin:0 auto;background:var(--pierre);border:1px solid var(--or);border-radius:4px;padding:16px 18px 14px}
+#dlgBox{max-width:680px;margin:0 auto;background:var(--pierre);border:1px solid var(--or);border-radius:4px;padding:14px 18px 14px;display:flex;gap:14px;align-items:flex-end}
+#dlgCorps{flex:1;min-width:0}
+#dlgPortrait{flex:none;width:132px;aspect-ratio:200/220;margin:-64px 0 0 -6px;border:2px solid var(--or);border-radius:4px;overflow:hidden;box-shadow:0 0 0 4px var(--pierre),0 10px 24px #000;background:var(--encre)}
+#dlgPortrait svg,.avatar svg{display:block;width:100%;height:100%}
+@media (max-width:520px){#dlgPortrait{width:96px;margin-top:-52px}}
 #dlgNom{color:var(--or);font-family:'Marcellus SC',serif;font-size:15px;margin-bottom:6px}
 #dlgTxt{font-size:15px;line-height:1.55;min-height:3.1em}
 #dlgSuite{text-align:right;font-size:12px;color:#8d97c4;margin-top:8px}
@@ -47,6 +51,12 @@ canvas{background:var(--nuit);image-rendering:pixelated;width:min(100%,720px);ma
 .pvbar i{display:block;height:100%;width:100%;background:var(--jade);transition:width .4s}
 .pvbar.bas i{background:var(--sang)}
 .bandeau.touche{animation:secousse .35s}
+.bandeau{gap:10px}
+.ident{flex:1}
+#moiBandeau .ident{text-align:right}
+#moiBandeau .ident .pvbar{margin-left:auto}
+.avatar{flex:none;width:52px;height:57px;border:1.5px solid var(--or);border-radius:4px;overflow:hidden;background:var(--encre)}
+.bandeau.touche .avatar{filter:brightness(1.6) sepia(1) hue-rotate(-30deg)}
 .flottant{position:absolute;left:50%;top:-4px;color:var(--sang);font-family:'Marcellus SC',serif;font-size:22px;
   pointer-events:none;animation:monte 1s forwards;text-shadow:0 2px 6px #000}
 @keyframes secousse{25%{transform:translateX(-5px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}

@@ -4,6 +4,7 @@ import { PV_DEPART, ZONES_TERRAIN } from './data';
 import { $, el } from './dom';
 import { Duel, tributs, type Effet } from './duel';
 import type { Carte, Joueur, Monstre, Pnj } from './types';
+import { portrait } from './portraits';
 
 type Selection =
   | { type: 'main'; carte: Carte }
@@ -30,6 +31,8 @@ export class DuelUI {
       }
     });
     $('advNom').textContent = pnj.nom;
+    $('advAvatar').innerHTML = portrait(pnj.id, 'tete');
+    $('moiAvatar').innerHTML = portrait('joueur', 'tete');
     $('duel').hidden = false;
     this.rendre();
   }
