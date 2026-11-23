@@ -7,7 +7,9 @@
    Tout est vectoriel (SVG généré), aucune image externe.
    ══════════════════════════════════════════════════════════════ */
 
-export type PersoId = 'joueur' | 'isa' | 'anhur' | 'rekhet' | 'neferhor';
+import type { PnjId } from './types';
+
+export type PersoId = 'joueur' | PnjId;
 
 const TRAIT = '#140c0a';
 const OR = '#e2b04a', OR_C = '#f6d98a', OR_F = '#9c6f1e';
@@ -369,7 +371,105 @@ function neferhor(uid: string): string {
   return buste(uid, defs(uid, o, p, extra), corps, fond, visage, devant, 'Néferhor, gardien de la Porte');
 }
 
-const FABRIQUES: Record<PersoId, (uid: string) => string> = { joueur, isa, anhur, rekhet, neferhor };
+
+/* ── KHAÏ, ENFANT DES QUAIS ──
+   Gamin des docks : tignasse brune en petites pointes, bandeau
+   turquoise noué, grands yeux ouverts, sourire en coin, tunique rapiécée. */
+function khai(uid: string): string {
+  const p: Peau = { base: '#a46a44', ombre: '#7a4a2e', levre: '#7d4434' };
+  const o: OptOeil = { iris: '#3fb3a3', irisF: '#0d3d38', mode: 'ouvert', colere: -.4, khol: .1 };
+  const P: Pointe[] = [
+    [175, 14, 16, -10], [-150, 24, 16, -8], [-120, 30, 16, -4], [-90, 32, 16, 0], [-60, 30, 16, 4], [-30, 24, 16, 8], [5, 14, 16, 10]
+  ];
+  const cheveux = '#3a2418', refl = '#7a5236';
+  const fond = `<path d="${masse(100, 80, 34, 32, P)}" fill="${cheveux}" stroke="${TRAIT}" stroke-width="2.4"/>
+    <path d="${reflets(100, 80, 34, 32, P)}" fill="${refl}" opacity=".9"/>`;
+  const corps = `${cou(p)}
+    <path d="M28 220 C32 190 56 174 84 166 L116 166 C144 174 168 190 172 220 Z" fill="#c9b48a" stroke="${TRAIT}" stroke-width="2.4"/>
+    <path d="M116 166 C144 174 168 190 172 220 L144 220 Q138 190 116 166 Z" fill="#a38e66"/>
+    <path d="M84 166 Q100 178 116 166" fill="none" stroke="${TRAIT}" stroke-width="2"/>
+    <rect x="52" y="196" width="18" height="14" fill="#8a7550" stroke="${TRAIT}" stroke-width="1.6" transform="rotate(-8 61 203)"/>
+    <path d="M56 200 L66 198 M57 205 L67 203" stroke="${TRAIT}" stroke-width="1" stroke-dasharray="2 2"/>
+    <path d="M96 168 L100 180 L104 168" stroke="${TURQ}" stroke-width="2.4" fill="none"/>`;
+  const visage = `${tete(p)}${yeux(o, uid)}
+    <path d="M92 125 Q100 130 108 124" fill="none" stroke="${TRAIT}" stroke-width="1.8" stroke-linecap="round"/>
+    <path d="M104 126 L107 129" stroke="${TRAIT}" stroke-width="1.2"/>
+    <path d="M110 104 l1.5 1 M114 106 l1.5 1 M86 104 l-1.5 1 M90 106 l-1.5 1" stroke="${p.ombre}" stroke-width="1.4"/>
+    <path d="M118 116 L126 114" stroke="#d99a86" stroke-width="2" stroke-linecap="round"/>`;
+  const devant = `
+    <path d="M67 76 C64 54 82 42 100 42 C118 42 136 54 133 76 C124 66 112 62 100 62 C88 62 76 66 67 76 Z" fill="${cheveux}"/>
+    <path d="M67 72 Q100 60 133 72 L133 79 Q100 67 67 79 Z" fill="${TURQ}" stroke="${TRAIT}" stroke-width="2"/>
+    <path d="M132 74 L148 66 L146 74 L152 84 L138 80 Z" fill="${TURQ}" stroke="${TRAIT}" stroke-width="2"/>
+    <path d="${meches([[74, 86, 76, 92, 76], [88, 100, 92, 90, 74], [102, 114, 108, 90, 74], [114, 126, 126, 92, 76]])}" fill="${cheveux}" stroke="${TRAIT}" stroke-width="2"/>`;
+  return buste(uid, defs(uid, o, p), corps, fond, visage, devant, 'Khaï, enfant des quais');
+}
+
+/* ── SOBEKHET, PRÊTRESSE DU BASSIN ──
+   Coiffe-crocodile en écailles de jade (mâchoire ouverte au-dessus
+   du front), longs cheveux vert d'eau, yeux or-vert, collier d'eau. */
+function sobekhet(uid: string): string {
+  const p: Peau = { base: '#7e5034', ombre: '#5a3622', levre: '#5e2e2a' };
+  const o: OptOeil = { iris: '#b8d04a', irisF: '#2e4a0e', mode: 'mi', colere: .2, khol: 1.8 };
+  const cheveux = '#1e4a46', refl = '#5fb3a3';
+  const longs = `M62 84 C58 50 80 40 100 40 C120 40 142 50 138 84 L150 160 L156 214 L140 200 L130 220 L70 220 L60 200 L44 214 L50 160 Z`;
+  const fond = `<path d="${longs}" fill="${cheveux}" stroke="${TRAIT}" stroke-width="2.4"/>
+    <path d="M64 100 Q56 160 52 206 M136 100 Q144 160 148 206" stroke="${refl}" stroke-width="2.4" fill="none" opacity=".8"/>
+    <path d="M74 120 Q70 170 72 214 M126 120 Q130 170 128 214" stroke="#0f2a28" stroke-width="3" fill="none"/>`;
+  const corps = `${cou(p)}
+    <path d="M24 220 C28 186 54 170 84 162 L116 162 C146 170 172 186 176 220 Z" fill="#14363a" stroke="${TRAIT}" stroke-width="2.4"/>
+    <path d="M116 162 C146 170 172 186 176 220 L146 220 Q140 188 116 162 Z" fill="#0c2427"/>
+    ${usekh([OR, TURQ, '#1e6a5a', OR, TURQ], 150, 18, 6.5)}
+    <path d="M64 206 Q100 196 136 206" stroke="${TURQ}" stroke-width="1.6" fill="none" stroke-dasharray="4 3"/>`;
+  const visage = `${tete(p)}${yeux(o, uid)}
+    <path d="M93 126 Q100 127 107 126" fill="none" stroke="${TRAIT}" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M94.5 127.5 Q100 130.5 105.5 127.5 Q100 128.8 94.5 127.5 Z" fill="${p.levre}"/>
+    <path d="M100 112 L100 122" stroke="${OR}" stroke-width="0"/>
+    <path d="M84 116 L82 126 M116 116 L118 126" stroke="${TURQ}" stroke-width="1.6" stroke-linecap="round"/>`;
+  const ecailles = Array.from({ length: 6 }, (_, i) => `<path d="M${72 + i * 10} ${58 - Math.sin(i / 5 * Math.PI) * 8} q5 -6 10 0" fill="none" stroke="#9fd6a0" stroke-width="1.4"/>`).join('');
+  const devant = `
+    <path d="M64 80 C60 46 82 30 100 30 C118 30 140 46 136 80 C128 66 116 62 100 62 C84 62 72 66 64 80 Z" fill="#2f6e4a" stroke="${TRAIT}" stroke-width="2.4"/>
+    ${ecailles}
+    <path d="M70 66 L66 40 Q100 4 134 40 L130 66 Q100 52 70 66 Z" fill="#3c8a5c" stroke="${TRAIT}" stroke-width="2.2"/>
+    <path d="M76 42 L82 50 L86 42 L92 50 L96 42 L100 50 L104 42 L108 50 L114 42 L118 50 L124 42" fill="none" stroke="#f4ead8" stroke-width="2"/>
+    <circle cx="80" cy="28" r="4.5" fill="#3c8a5c" stroke="${TRAIT}" stroke-width="2"/><circle cx="120" cy="28" r="4.5" fill="#3c8a5c" stroke="${TRAIT}" stroke-width="2"/>
+    <ellipse cx="80" cy="28" rx="1.6" ry="2.6" fill="${OR}"/><ellipse cx="120" cy="28" rx="1.6" ry="2.6" fill="${OR}"/>
+    <path d="M70 66 Q100 54 130 66" stroke="${OR}" stroke-width="3" fill="none"/>
+    <path d="M100 60 L96 66 L100 72 L104 66 Z" fill="${TURQ}" stroke="${OR}" stroke-width="1.6"/>
+    <path d="${meches([[70, 82, 66, 96, 70], [118, 130, 134, 96, 70]])}" fill="${cheveux}" stroke="${TRAIT}" stroke-width="2"/>`;
+  return buste(uid, defs(uid, o, p), corps, fond, visage, devant, 'Sobekhet, prêtresse du Bassin');
+}
+
+/* ── MERET, LA TISSEUSE D'OMBRES ──
+   Cheveux blanc d'os en longues lames, voile noir effiloché,
+   un œil voilé de fils, lèvres sombres, fils d'ombre aux doigts. */
+function meret(uid: string): string {
+  const p: Peau = { base: '#8a5c40', ombre: '#5f3c28', levre: '#2a1420' };
+  const o: OptOeil = { iris: '#b9b0d8', irisF: '#3a2e5a', mode: 'mi', colere: .1, khol: 2 };
+  const cheveux = '#e6e0ea', refl = '#ffffff', ombreC = '#a79fb4';
+  const extra = `<linearGradient id="${uid}voile" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0810"/><stop offset="1" stop-color="#0b0810" stop-opacity=".15"/></linearGradient>`;
+  const voile = `M46 220 C40 150 46 70 70 40 C84 24 116 24 130 40 C154 70 160 150 154 220 Z`;
+  const fond = `<path d="${voile}" fill="url(#${uid}voile)" stroke="${TRAIT}" stroke-width="2"/>
+    <path d="M58 84 C56 50 80 38 100 38 C120 38 144 50 142 84 L148 140 L152 196 L140 180 L136 206 L124 186 L118 214 L82 214 L76 186 L64 206 L60 180 L48 196 L52 140 Z" fill="${cheveux}" stroke="${TRAIT}" stroke-width="2.4"/>
+    <path d="M62 100 L56 186 M138 100 L144 186 M76 120 L76 204 M124 120 L124 204" stroke="${ombreC}" stroke-width="2.4"/>`;
+  const fils = [0, 1, 2, 3, 4].map(i => `<path d="M${40 + i * 30} 220 Q${50 + i * 28} ${190 - i * 4} ${60 + i * 24} ${170 + (i % 2) * 8}" stroke="#6a5a8a" stroke-width="1" fill="none" opacity=".8"/>`).join('');
+  const corps = `${cou(p)}
+    <path d="M24 220 C28 186 54 170 84 162 L116 162 C146 170 172 186 176 220 Z" fill="#141018" stroke="${TRAIT}" stroke-width="2.4"/>
+    ${usekh(['#c9c4d6', '#141018', '#c9c4d6', '#5a4a7a'], 150, 18, 6.5)}
+    ${fils}`;
+  const visage = `${tete(p)}${yeux(o, uid)}
+    <path d="M93 126 Q100 124.5 107 126" fill="none" stroke="${TRAIT}" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M94.5 127 Q100 131 105.5 127 Q100 128.5 94.5 127 Z" fill="${p.levre}"/>
+    <path d="M104 88 L128 92 M104 94 L130 98 M106 100 L128 104" stroke="#3a2e4a" stroke-width="1" opacity=".9"/>
+    <path d="M86 104 L86 116 M84 110 L88 110" stroke="${TRAIT}" stroke-width="1.2"/>`;
+  const devant = `
+    <path d="M64 82 C60 50 82 38 100 38 C118 38 140 50 136 82 L130 70 L124 86 L116 66 L110 88 L104 64 L98 86 L92 64 L86 88 L80 68 L74 86 L70 70 Z" fill="${cheveux}" stroke="${TRAIT}" stroke-width="2.2"/>
+    <path d="M78 46 Q100 38 122 46" stroke="${refl}" stroke-width="2" fill="none"/>
+    <path d="M60 60 C70 40 90 30 100 30 C110 30 130 40 140 60 L136 64 C126 48 112 40 100 40 C88 40 74 48 64 64 Z" fill="#0b0810" stroke="${TRAIT}" stroke-width="1.6"/>
+    <path d="M64 64 L60 74 M76 52 L74 60 M124 52 L126 60 M136 64 L140 74" stroke="#0b0810" stroke-width="2"/>`;
+  return buste(uid, defs(uid, o, p, extra), corps, fond, visage, devant, "Meret, la tisseuse d'ombres");
+}
+
+const FABRIQUES: Record<PersoId, (uid: string) => string> = { joueur, isa, anhur, rekhet, neferhor, khai, sobekhet, meret };
 let compteur = 0;
 
 /** SVG du portrait (identifiants internes uniques à chaque appel). cadre 'tete' = gros plan pour les médaillons. */
@@ -381,13 +481,16 @@ export function portrait(id: PersoId, cadre: 'buste' | 'tete' = 'buste'): string
 /* ══════════════ SPRITES DE CARTE (chibi 40×60) ══════════════ */
 interface StyleSprite {
   peau: string; cheveux: string; refl: string; tenue: string; tenueO: string; accent: string; yeux: string;
-  coiffe: 'pointes' | 'longs' | 'plumes' | 'capuche' | 'flammes';
+  coiffe: 'pointes' | 'longs' | 'plumes' | 'capuche' | 'flammes' | 'croco';
 }
 const SPRITES: Record<PersoId, StyleSprite> = {
   joueur:   { peau: '#b27a52', cheveux: '#1f2b63', refl: '#4763c2', tenue: '#1c2142', tenueO: '#11152e', accent: SANG, yeux: '#c9342e', coiffe: 'pointes' },
   isa:      { peau: '#96613f', cheveux: '#2b1733', refl: '#b07fc0', tenue: '#ece5d3', tenueO: '#c9c0a8', accent: OR, yeux: '#9a5ad0', coiffe: 'longs' },
   anhur:    { peau: '#62402b', cheveux: '#34567c', refl: '#a9cdf0', tenue: '#253a5c', tenueO: '#17263f', accent: OR, yeux: '#5cc0f0', coiffe: 'plumes' },
   rekhet:   { peau: '#c08a5e', cheveux: '#c9a24e', refl: '#f3dc96', tenue: '#7a2e38', tenueO: '#5a2430', accent: OR, yeux: '#e6a92e', coiffe: 'capuche' },
+  khai:     { peau: '#a46a44', cheveux: '#3a2418', refl: '#7a5236', tenue: '#c9b48a', tenueO: '#a38e66', accent: TURQ, yeux: '#3fb3a3', coiffe: 'pointes' },
+  sobekhet: { peau: '#7e5034', cheveux: '#1e4a46', refl: '#5fb3a3', tenue: '#14363a', tenueO: '#0c2427', accent: TURQ, yeux: '#b8d04a', coiffe: 'croco' },
+  meret:    { peau: '#8a5c40', cheveux: '#e6e0ea', refl: '#ffffff', tenue: '#141018', tenueO: '#0b0810', accent: '#c9c4d6', yeux: '#b9b0d8', coiffe: 'longs' },
   neferhor: { peau: '#5a3826', cheveux: '#140e18', refl: OR, tenue: '#0e0a12', tenueO: '#1a1020', accent: OR, yeux: '#ff4a2a', coiffe: 'flammes' }
 };
 
@@ -422,6 +525,12 @@ function coiffeSprite(s: StyleSprite, dos: boolean): [string, string] {
       dos ? `<path d="M7 40 Q6 14 20 9 Q34 14 33 40 Z" fill="${s.tenueO}" ${T}/>`
           : `<path d="M10 22 Q12 12 20 12 Q30 12 31 24 Q29 30 26 32 Q26 26 22 22 L22 26 Q18 22 18 18 L14 24 Z" fill="${s.cheveux}" ${T}/>
              <circle cx="10" cy="28" r="1.6" fill="none" stroke="${OR}" stroke-width="1"/>`];
+    case 'croco': return [
+      `<path d="M8 22 Q8 8 20 8 Q32 8 32 22 L34 48 L26 46 L14 46 L6 48 Z" fill="${s.cheveux}" ${T}/>`,
+      `<path d="M9 20 L8 8 Q20 -2 32 8 L31 20 Q20 14 9 20 Z" fill="#3c8a5c" ${T}/>
+       <path d="M12 9 L14 12 L16 9 L18 12 L20 9 L22 12 L24 9 L26 12 L28 9" fill="none" stroke="#f4ead8" stroke-width="1"/>
+       <circle cx="13" cy="5" r="1.6" fill="${OR}"/><circle cx="27" cy="5" r="1.6" fill="${OR}"/>
+       ${dos ? `<path d="M10 20 L30 20 L31 40 L9 40 Z" fill="${s.cheveux}" ${T}/>` : ''}`];
     case 'flammes': return [
       `<path d="M7 26 L0 16 L7 18 L3 4 L12 12 L13 0 L20 9 L27 0 L28 12 L37 4 L33 18 L40 16 L33 26 Z" fill="${s.cheveux}" ${T}/>
        <path d="M3 4 L6 9 M13 0 L14 6 M27 0 L26 6 M37 4 L34 9 M0 16 L4 17 M40 16 L36 17" stroke="${OR}" stroke-width="2" stroke-linecap="round"/>`,

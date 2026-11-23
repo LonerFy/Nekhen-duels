@@ -1,32 +1,34 @@
 import './style.css';
 import { estMuet, jouer, setMuet } from './audio';
-import { CARTES, DECK_JOUEUR, DEPART, PNJ } from './data';
+import { CARTES, DECK_JOUEUR, DEPART, DUELLISTES, PNJ, PROLOGUE, ZONES } from './data';
 import { parler, dialogueActif, suite } from './dialogue';
 import { $, el } from './dom';
 import { DuelUI } from './duelUI';
 import { charger, effacer, sauver } from './save';
-import type { Dir, Mode, Pnj } from './types';
+import type { Dir, Mode, Pnj, Porte } from './types';
 import type { PersoId } from './portraits';
-import { bouger, dessiner, pnjEnFace, type EtatMonde } from './world';
+import { bouger, dessiner, pnjEnFace, steleEnFace, type EtatMonde } from './world';
 
 /* ══════════ ÉTAT ══════════ */
 const S: EtatMonde & { mode: Mode; recompenses: string[] } = {
-  x: DEPART.x, y: DEPART.y, dir: 'n', battus: new Set(), mode: 'titre', recompenses: []
+  zone: DEPART.zone, x: DEPART.x, y: DEPART.y, dir: 'n', battus: new Set(), mode: 'titre', recompenses: []
 };
 let duel: DuelUI | null = null;
 let fermerVoile: (() => void) | null = null;
 const ctx = $<HTMLCanvasElement>('cv').getContext('2d')!;
 
 const deckJoueur = () => [...DECK_JOUEUR, ...S.recompenses];
-const persister = () => sauver({ battus: [...S.battus], recompenses: S.recompenses, x: S.x, y: S.y, muet: estMuet() });
+const persister = () => sauver({ battus: [...S.battus], recompenses: S.recompenses, zone: S.zone, x: S.x, y: S.y, muet: estMuet() });
+const nbVaincus = () => PNJ.filter(p => p.duel !== false && S.battus.has(p.id)).length;
 
 function majHud() {
-  $('hudWin').textContent = String(S.battus.size);
-  $('hudWinMax').textContent = String(PNJ.length);
+  $('hudWin').textContent = String(nbVaincus());
+  $('hudWinMax').textContent = String(PNJ.filter(p => p.duel !== false).length);
+  $('hudZone').textContent = ZONES[S.zone].nom;
   $('bSon').textContent = estMuet() ? '🔇' : '🔊';
   $('bSon').setAttribute('aria-label', estMuet() ? 'Activer le son' : 'Couper le son');
   const p = S.mode === 'monde' ? pnjEnFace(S) : undefined;
-  $('actBtn').textContent = p ? 'Parler' : 'Action';
+  $('actBtn').textContent = p ? 'Parler' : S.mode === 'monde' && steleEnFace(S) ? 'Lire' : 'Action';
 }
 
 /* ══════════ BOUCLE DE RENDU ══════════ */
@@ -42,8 +44,29 @@ function marcher(d: Dir) {
   const maintenant = performance.now();
   if (maintenant - dernierPas < 110) return;
   dernierPas = maintenant;
-  if (bouger(S, d)) { jouer('pas'); persister(); }
+  const r = bouger(S, d);
+  if (r.bouge) jouer('pas');
+  if (r.porte) traverser(r.porte);
+  persister();
   majHud();
+}
+
+function traverser(p: Porte) {
+  const manque = (p.requis ?? []).filter(id => !S.battus.has(id));
+  if (manque.length) {
+    // recule d'un pas : le passage reste fermé
+    const d = { n: [0, 1], s: [0, -1], e: [-1, 0], o: [1, 0] }[S.dir];
+    S.x += d[0]; S.y += d[1];
+    dire('Passage scellé', [...(p.refus ?? []), `Sceaux manquants : ${manque.length}.`]);
+    return;
+  }
+  voileTransition(() => { S.zone = p.vers; S.x = p.ax; S.y = p.ay; majHud(); persister(); });
+}
+
+function voileTransition(milieu: () => void) {
+  const v = $('fondu');
+  v.classList.add('actif');
+  setTimeout(() => { milieu(); v.classList.remove('actif'); }, 260);
 }
 
 function interagir() {
@@ -51,17 +74,25 @@ function interagir() {
   if (S.mode !== 'monde') return;
   const p = pnjEnFace(S);
   if (!p) {
+    const st = steleEnFace(S);
+    if (st) { dire(st.titre, st.lignes); return; }
     const z = $('hudZone'); z.textContent = 'rien par ici';
-    setTimeout(() => (z.textContent = 'Cour des Offrandes'), 900);
+    setTimeout(() => (z.textContent = ZONES[S.zone].nom), 900);
     return;
   }
   const titre = p.nom;
-  const battusHorsBoss = PNJ.filter(x => !x.boss && S.battus.has(x.id)).length;
-  const requis = PNJ.filter(x => !x.boss).length;
-  if (S.battus.has(p.id)) dire(titre, p.apres, null, p.id);
-  else if (p.boss && battusHorsBoss < requis)
-    dire(titre, [`La Porte ne s'ouvre qu'après ${requis} victoires. Tu en as ${battusHorsBoss}.`], null, p.id);
-  else dire(titre, p.avant, () => lancerDuel(p), p.id);
+  if (p.duel === false) {
+    const n = nbVaincus();
+    const etape = [...(p.etapes ?? [])].reverse().find(([min]) => n >= min);
+    dire(titre, etape?.[1] ?? ['…'], null, p.id);
+    return;
+  }
+  if (S.battus.has(p.id)) { dire(titre, p.apres, null, p.id); return; }
+  const manque = (p.verrou?.requis ?? []).filter(id => !S.battus.has(id));
+  if (manque.length) { dire(titre, p.verrou!.lignes, null, p.id); return; }
+  const reactions = Object.entries(p.reactions ?? {})
+    .filter(([id]) => S.battus.has(id)).flatMap(([, l]) => l ?? []);
+  dire(titre, [...reactions, ...p.avant], () => lancerDuel(p), p.id);
 }
 
 function dire(titre: string, lignes: string[], fin: (() => void) | null = null, qui?: PersoId) {
@@ -91,9 +122,11 @@ function finDuel(p: Pnj, gagne: boolean) {
     }
     persister(); majHud();
     if (p.boss) dire(titre, lignes, ecranFin, p.id);
+    else if (DUELLISTES.every(id => S.battus.has(id)) && premiere)
+      dire(titre, [...lignes, 'Au loin, au fond de la Nécropole, cinq sceaux se brisent en même temps.'], null, p.id);
     else dire(titre, lignes, null, p.id);
   } else {
-    S.x = DEPART.x; S.y = DEPART.y; S.dir = 'n';
+    S.zone = DEPART.zone; S.x = DEPART.x; S.y = DEPART.y; S.dir = 'n';
     persister(); majHud();
     dire(titre, ["Tes points de vie sont tombés. La cité te renvoie à l'entrée.",
       "Reviens quand ton deck aura appris quelque chose."], null, p.id);
@@ -118,12 +151,22 @@ function bouton(texte: string, action: () => void, sec = false) {
 
 function ecranFin() {
   S.mode = 'menu';
+  const fin = (titre: string, texte: string) => {
+    v.remove();
+    const w = voile([
+      el('div', 'oeil', '𓂀'), el('h1', '', titre), el('p', '', texte),
+      bouton('Continuer à explorer', () => { w.remove(); S.mode = 'monde'; }),
+      bouton('Nouvelle partie', () => { effacer(); location.reload(); }, true)
+    ]);
+  };
   const v = voile([
     el('div', 'oeil', '𓂀'),
-    el('h1', '', "La Porte des Millénaires s'ouvre"),
-    el('p', '', 'Quatre gardiens, quatre duels. Nekhen se referme derrière toi et garde ton nom dans ses dalles.'),
-    bouton('Continuer à explorer', () => { v.remove(); S.mode = 'monde'; }),
-    bouton('Nouvelle partie', () => { effacer(); location.reload(); }, true)
+    el('h1', '', 'La Porte des Millénaires'),
+    el('p', '', "Néferhor s'efface lentement, comme un nom sous le pouce de Meret. La Porte attend ta réponse."),
+    bouton('Prendre sa place', () => fin('Le nouveau gardien',
+      "Ta carte vierge se remplit enfin : ton nom, à l'endroit. Nekhen respire. Isâ l'écrit en page une, sous l'ancien. Dans mille ans, une carte arrivera sous une autre porte.")),
+    bouton('Refermer la Porte', () => fin('Le sable', 
+      "Tu fermes la Porte. La cité se replie sur elle-même, et Néferhor sourit pour la première fois. Khaï te tient la main jusqu'au désert. Derrière vous, Nekhen n'est plus qu'une dune."), true)
   ]);
 }
 
@@ -167,11 +210,12 @@ function demarrer(continuer: boolean) {
   const save = continuer ? charger() : null;
   if (save) {
     S.battus = new Set(save.battus); S.recompenses = save.recompenses;
-    S.x = save.x; S.y = save.y;
+    S.zone = save.zone; S.x = save.x; S.y = save.y;
   }
   $('ecranTitre').remove();
   S.mode = 'monde';
   majHud();
+  if (!save) dire('Prologue', PROLOGUE);
 }
 
 /* ══════════ ENTRÉES ══════════ */

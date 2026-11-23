@@ -119,3 +119,6 @@ canvas{background:var(--nuit);width:min(100%,720px);max-height:60vh;object-fit:c
 @media (max-width:520px){:root{--carteL:62px;--carteH:82px}.carte .art{font-size:18px}.pvbar{width:110px}}
 @media (max-height:640px){:root{--carteL:58px;--carteH:76px}.carte .nom{font-size:8px}.carte .art{font-size:16px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+#fondu{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+#fondu.actif{opacity:1}

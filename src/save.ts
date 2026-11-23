@@ -1,6 +1,9 @@
-const CLE = 'nekhen-duels:save:v1';
+import { ZONES } from './data';
+import type { ZoneId } from './types';
 
-export interface Sauvegarde { battus: string[]; recompenses: string[]; x: number; y: number; muet: boolean }
+const CLE = 'nekhen-duels:save:v2';
+
+export interface Sauvegarde { battus: string[]; recompenses: string[]; zone: ZoneId; x: number; y: number; muet: boolean }
 
 export function charger(): Sauvegarde | null {
   try {
@@ -8,7 +11,7 @@ export function charger(): Sauvegarde | null {
     if (!brut) return null;
     const s = JSON.parse(brut) as Partial<Sauvegarde>;
     if (!Array.isArray(s.battus) || typeof s.x !== 'number' || typeof s.y !== 'number') return null;
-    return { battus: s.battus, recompenses: s.recompenses ?? [], x: s.x, y: s.y, muet: !!s.muet };
+    return { battus: s.battus, recompenses: s.recompenses ?? [], zone: s.zone && ZONES[s.zone] ? s.zone : 'cour', x: s.x, y: s.y, muet: !!s.muet };
   } catch { return null; }
 }
 export function sauver(s: Sauvegarde): void {

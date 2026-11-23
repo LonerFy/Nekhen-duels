@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Les Duellistes de Nekhen</title>
-<meta name="description" content="Explore la cité engloutie de Nekhen et affronte ses quatre gardiens en duels de cartes.">
+<meta name="description" content="Explore la cité engloutie de Nekhen et affronte ses gardiens en duels de cartes.">
 <meta name="author" content="AMOUSSOU-GUENOU Donald">
 <meta name="theme-color" content="#070915">
 <meta property="og:title" content="Les Duellistes de Nekhen">
@@ -21,7 +21,7 @@
   <main id="monde">
     <div id="hud">
       <span>Nekhen — <b id="hudZone">Cour des Offrandes</b></span>
-      <span>Gardiens vaincus <b id="hudWin">0</b>/<b id="hudWinMax">4</b></span>
+      <span>Gardiens vaincus <b id="hudWin">0</b>/<b id="hudWinMax">6</b></span>
       <span class="hudBtns">
         <button class="icone" id="bDeck" type="button" aria-label="Voir mon deck">🂠</button>
         <button class="icone" id="bSon" type="button" aria-label="Couper le son">🔊</button>
@@ -39,6 +39,7 @@
     </div>
   </main>
 
+  <div id="fondu"></div>
   <div id="dlg" hidden><div id="dlgBox" role="dialog" aria-live="polite">
     <div id="dlgPortrait" hidden></div>
     <div id="dlgCorps"><div id="dlgNom"></div><div id="dlgTxt"></div>
@@ -70,7 +71,7 @@
   <div class="voile" id="ecranTitre">
     <div class="oeil">𓂀</div>
     <h1>Les Duellistes de Nekhen</h1>
-    <p>La cité engloutie s'est rouverte. Quatre gardiens veillent sur la Porte des Millénaires, et aucun ne cède sans duel. Traverse la cité, écoute, et bats-les tous.</p>
+    <p>La cité engloutie s'est rouverte. Une carte vierge gravée de ton nom t'a guidé jusqu'ici. Cinq gardiens, une Porte, et un secret vieux de mille ans. Traverse la cité, écoute ses habitants, et découvre qui tu étais.</p>
     <button class="btn" id="bContinuer" type="button" hidden>Continuer</button>
     <button class="btn" id="bStart" type="button">Entrer dans la cité</button>
     <p class="aide">Flèches / ZQSD / WASD pour marcher · E ou Espace pour parler · Échap pour le menu<br>En duel : F pour finir le tour · Échap pour annuler</p>
